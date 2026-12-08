@@ -1,0 +1,33 @@
+# Competition, evidence and experiment selection
+
+## Research and hypothesis ledger
+
+- Canonicalize ligand identity, charge and stereochemistry. Search exact feedstocks plus composition, metal salt, separately, and via donor motif/node analogues. Include both single-ligand combinations when two ligands are supplied. Record the database or search service, terms, date, results limits and unavailable sources. Use CSD refcode/CCDC accession with DOI or COD ID and exact SI pages/tables when available. CSD substructure search requires appropriate access; downloadable single depositions do not imply bulk database access. Verify SI against primary article and preserve actual isolated phase separately from stated intent.
+- For each candidate record the fixed assumptions: oxidation, exact ligands and stoichiometry, donor labels and modes, node/SBU, repeat connectivity/dimension and phase or model state. Distinguish two ligands present in one ordered network, statistical occupancy, independent phases, terminal ligand, coordinated solvent, and free guest. If the second ligand was added but its incorporation is unresolved, record it as unresolved.
+- For each target record at least the nearest plausible rival or explicitly state why a rival cannot be supported. Include a single-ligand or low-dimensional/solvated alternative when chemistry or evidence warrants it. Keep different polytypes, interpenetration and site order when phase-distinguishing. Collapse coordinate settings and nearly identical duplicates only after comparing ligand/site chemistry and periodic connectivity; equal formula or net name cannot establish equivalence.
+- Keep contradiction, flagged assumptions, actual failure within named conditions, and no report/not tested as distinct fields. Only reject an explicit model for demonstrable contradiction or failed geometry audit. Missing topology, unknown counterions and unsuccessful construction are coverage gaps. Zero audit candidates is an eligible outcome.
+
+## Ranking command and inputs
+
+`python scripts/rank_candidates.py candidates.json --out ranking.json`
+
+Root schema: `{"schema_version":1,"candidates":[...]}`. Each object has unique `id`, `system` (a stable group for comparable feedstocks and objective), `role` (`target`, `competitor`, or `control`), `hypothesis` (short description), `formation`, `growth`, and optional relative `cif` and `audit`. For new coordinates set `model_scope` to `connectivity_only` for a local or periodic connectivity model with unverified packing, or `packing_candidate` for a plausible full packing with documented checks. Level fields are objects with `level`, `reason` and `sources` (a list of DOI/CSD/measurement identifiers). Give source IDs for reported and analogy levels. Records without a model stay in the ledger. Place each paired CIF and JSON audit inside the manifest folder, and use paths relative to that folder. The ranking checks the audit's CIF SHA-256 before using its decision. Put reasons and provenance in supplementary fields as needed.
+
+Formation levels:
+
+- `reported`: verified same target structure from realistically comparable feedstocks and conditions. A database entry alone does not prove a route.
+- `analogue`: structurally verified close analogue; name changing chemistry and expected uncertainty.
+- `geometry`: only chemically plausible model with consistent periodic geometry.
+- `unknown`: inadequate evidence to assign a rank.
+
+Growth levels are separate labels: `scxrd_reported`, `analogue`, `difficulty_reported` (documented repeated microcrystal, twinning, etc.), and `unknown`. SCXRD for a different phase does not support the candidate's single-crystal label. No occurrence in the literature is not evidence of low probability. Comparison of simulated PXRD against measurements and alternatives can support phase assignment; a similar pattern alone does not resolve dual-ligand incorporation or establish SCXRD readiness.
+
+Ranking maps passed structures to eligible, review to hold and fail to exclude. Within a system targets with known formation evidence and no exclusion receive a `formation_priority` (1, 2, or 3 in the order above), even if the CIF is pending. Read this field when reporting likely phases. The output array still groups by CIF status and the compatibility field `priority` is populated only for an eligible target. Equal evidence tiers share priority. Growth stays visible and does not break a tie. Keep competitors and controls visible without promoting them to goals. Compare any energies only for converged models under the same composition, charge and method. Cite the criteria used for any additional prioritization. [Synthetic likelihood review](https://doi.org/10.1039/D6SC02765B)
+
+## Turn phase competition into first experiments
+
+1. Define what the user wants to find: target connectivity/coordination or first tractable new crystal. For each intended test, write target hypothesis, nearest competing hypothesis, one reason the changed variable should separate them, and an observable that distinguishes them.
+2. Anchor feasible runs to the closest verified procedure. Perturb the variable tied to the competitor: ligand competition can justify ligand ratios and single-ligand controls; solvent-bound or hydrolyzed phases justify testing solvent/water activity; strongly nucleating targets already seen in PXRD justify growth conditions rather than treating the phase as lost. Changes in concentration or temperature may change the phase as well as growth, so check phase again.
+3. Keep interpretable paired comparisons. If changing one lever necessarily changes another (e.g. changing a feed ratio at fixed total liquid), document the change. Place a literature/near-neighbor baseline and single-ligand controls when useful within the user's budget. Avoid filling the budget with nearly identical tests. Each run should give a different informative result or a necessary reproducibility check.
+4. Record actually added reagents and compare on the same volume basis. Label each inherited parameter, proposal and missing datum. Mark unknown critical conditions before treating any run as ready; consider vessel, solvent compatibility and validated operating limits in the lab before a run. Numeric proposals are starting conditions supported by analogy and rationale.
+5. Record each result as no solid, precipitate, crystalline bulk (phase assigned/mixture/unknown), visually selected crystal, indexable SCXRD, solved target, or solved rival, as applicable. One picked crystal does not establish bulk phase; pair SCXRD and PXRD when relevant. Preserve non-indexable and unsuccessful trials and keep untested ones distinguishable. Stop at the requested experimental boundary or budget.
